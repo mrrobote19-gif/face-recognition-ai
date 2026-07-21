@@ -88,6 +88,47 @@ Face Recognition AI Agent is a sophisticated web-based application that performs
 
 ---
 
+## 📸 How to Add Photos to Database
+
+### Method 1: Via Folder (Easiest)
+
+1. **Open `known_faces` folder**
+2. **Copy your photos** into this folder
+3. **Rename files** to person's name:
+
+known_faces/
+├── john_doe.jpg
+├── jane_smith.jpg
+└── bob_wilson.jpg
+
+4. **Restart the app:**
+```bash
+python app.py
+⚠️ Important: File name = Person name (e.g., john.jpg → "John")
+
+
+
+Method 2: Via Admin Panel (Web Interface)
+1.Open browser: http://localhost:5000/admin_xyz
+
+2.Login with your credentials:
+
+     Username: nashvan
+
+     Password: nashvan@2007
+
+3.Click "Upload New Face"
+
+4.Enter person's name
+
+5.Select photo (JPG/PNG)
+
+6.Click "Add to Database"
+
+7.✅ Done! Face added successfully!
+
+https://docs/screenshots/admin_upload.png
+
 ## 🎮 Demo
 
 ```bash

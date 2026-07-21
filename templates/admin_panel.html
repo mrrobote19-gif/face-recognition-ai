@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Face Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-bottom: 2px solid #00ff88;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 255, 136, 0.2);
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00ff88 0%, #00b4ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        .btn-logout {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            border: 1px solid #ff6b6b;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-back {
+            background: rgba(0, 180, 255, 0.2);
+            color: #00b4ff;
+            border: 1px solid #00b4ff;
+        }
+
+        .btn-back:hover {
+            background: rgba(0, 180, 255, 0.4);
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .section {
+            background: #16213e;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0, 255, 136, 0.05);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #00ff88;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid rgba(0, 255, 136, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ===== STATS GRID ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #00ff88;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ===== UPLOAD SECTION ===== */
+        .upload-form {
+            display: grid;
+            gap: 15px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 12px;
+            color: #00ff88;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        input[type="text"],
+        input[type="file"] {
+            padding: 12px 14px;
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="file"]:focus {
+            outline: none;
+            background: rgba(0, 255, 136, 0.1);
+            border-color: #00ff88;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.2);
+        }
+
+        input[type="file"]::file-selector-button {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #00ff88 0%, #00b4ff 100%);
+            color: #000;
+            border: none;
+            border-radius: 4px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .btn-upload {
+            padding: 14px 24px;
+            background: linear-gradient(135deg, #00ff88 0%, #00b4ff 100%);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        .btn-upload:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(0, 255, 136, 0.6);
+        }
+
+        .btn-upload:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* ===== MESSAGE ALERTS ===== */
+        .message {
+            padding: 14px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-10px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .message.success {
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid #4caf50;
+            color: #4caf50;
+        }
+
+        .message.error {
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .message.info {
+            background: rgba(0, 180, 255, 0.1);
+            border: 1px solid #00b4ff;
+            color: #00b4ff;
+        }
+
+        /* ===== FACE LIST ===== */
+        .face-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .face-table thead {
+            border-bottom: 2px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .face-table th {
+            padding: 12px;
+            text-align: left;
+            font-size: 12px;
+            color: #00ff88;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .face-table td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.1);
+            font-size: 13px;
+        }
+
+        .face-table tbody tr:hover {
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        .btn-delete {
+            padding: 6px 12px;
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            border: 1px solid #ff6b6b;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-delete:hover {
+            background: rgba(255, 107, 107, 0.4);
+            transform: scale(1.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #aaa;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #00ff88;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00b4ff;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .face-table {
+                font-size: 12px;
+            }
+
+            .face-table th,
+            .face-table td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header>
+        <div class="header-title">🛡️ ADMIN DASHBOARD</div>
+        <div class="header-actions">
+            <a href="/" class="btn btn-back">← Main Page</a>
+            <a href="/admin_xyz/logout" class="btn btn-logout">Logout</a>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <div class="container">
+        <!-- SYSTEM STATS -->
+        <div class="section">
+            <div class="section-title">📊 System Statistics</div>
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Encodings</div>
+                    <div class="stat-value" id="totalEncodings">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Unique People</div>
+                    <div class="stat-value" id="uniquePeople">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADD NEW FACE -->
+        <div class="section">
+            <div class="section-title">➕ Add New Face</div>
+            <div id="uploadMessage"></div>
+            <form class="upload-form" id="uploadForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="personName">Person Name</label>
+                        <input type="text" id="personName" placeholder="e.g., John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="imageFile">Select Image (JPG/PNG)</label>
+                        <input type="file" id="imageFile" accept=".jpg,.jpeg,.png" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-upload" id="uploadBtn">Upload Face</button>
+            </form>
+        </div>
+
+        <!-- FACE DATABASE -->
+        <div class="section">
+            <div class="section-title">👥 Face Database</div>
+            <div id="faceList"></div>
+        </div>
+    </div>
+
+    <script>
+        // Get secret path from header
+        const secretPath = 'admin_xyz'; // Change this to match your secret path
+
+        // ===== FUNCTIONS =====
+
+        async function loadStats() {
+            try {
+                const response = await fetch(`/${secretPath}/api/system_info`);
+                const data = await response.json();
+
+                document.getElementById('totalEncodings').textContent = data.total_encodings;
+                document.getElementById('uniquePeople').textContent = data.unique_people;
+
+                return data;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        function showMessage(message, type = 'info') {
+            const container = document.getElementById('uploadMessage');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${type}`;
+            msgDiv.textContent = message;
+            container.appendChild(msgDiv);
+
+            setTimeout(() => msgDiv.remove(), 5000);
+        }
+
+        async function loadFaceList() {
+            try {
+                const stats = await loadStats();
+                const faceList = document.getElementById('faceList');
+
+                if (!stats.people || stats.people.length === 0) {
+                    faceList.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📭</div>
+                            <p>No faces in database</p>
+                            <p style="font-size: 12px; margin-top: 10px; color: #666;">Add a face using the form above</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                let tableHTML = `
+                    <table class="face-table">
+                        <thead>
+                            <tr>
+                                <th>👤 Name</th>
+                                <th>⚙️ Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                for (const name of stats.people) {
+                    tableHTML += `
+                        <tr>
+                            <td>${name}</td>
+                            <td>
+                                <button class="btn-delete" onclick="deleteFace('${name}')">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                }
+
+                tableHTML += `
+                        </tbody>
+                    </table>
+                `;
+
+                faceList.innerHTML = tableHTML;
+            } catch (error) {
+                console.error('Error loading face list:', error);
+                document.getElementById('faceList').innerHTML = `
+                    <div class="message error">Failed to load face list</div>
+                `;
+            }
+        }
+
+        async function deleteFace(name) {
+            if (!confirm(`Delete all faces for "${name}"? This cannot be undone.`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/${secretPath}/api/delete_face`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage(`✅ Deleted all faces for "${name}"`, 'success');
+                    loadFaceList();
+                } else {
+                    showMessage(`❌ Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting face:', error);
+                showMessage('❌ Error deleting face', 'error');
+            }
+        }
+
+        // ===== EVENT LISTENERS =====
+
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('personName').value.trim();
+            const file = document.getElementById('imageFile').files[0];
+            const uploadBtn = document.getElementById('uploadBtn');
+
+            if (!name || !file) {
+                showMessage('❌ Please fill in all fields', 'error');
+                return;
+            }
+
+            uploadBtn.disabled = true;
+
+            try {
+                const formData = new FormData();
+                formData.append('name', name);
+                formData.append('image', file);
+
+                const response = await fetch(`/${secretPath}/api/upload_face`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage(
+                        `✅ Added ${data.faces_added} face(s) for "${name}" (Total: ${data.total_faces})`,
+                        'success'
+                    );
+                    document.getElementById('uploadForm').reset();
+                    loadFaceList();
+                } else {
+                    showMessage(`❌ Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error uploading face:', error);
+                showMessage('❌ Error uploading face', 'error');
+            } finally {
+                uploadBtn.disabled = false;
+            }
+        });
+
+        // Initial load
+        loadFaceList();
+        setInterval(loadFaceList, 10000);
+    </script>
+</body>
+</html>

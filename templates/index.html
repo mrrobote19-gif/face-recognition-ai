@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Recognition AI Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-bottom: 2px solid #00ff88;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 255, 136, 0.2);
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00ff88 0%, #00b4ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+            letter-spacing: 1px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid #00ff88;
+            border-radius: 20px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* ===== MAIN CONTAINER ===== */
+        .container {
+            display: flex;
+            height: calc(100vh - 74px);
+            gap: 0;
+        }
+
+        .video-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #0f3460;
+            padding: 20px;
+            position: relative;
+            border-right: 2px solid #00ff88;
+        }
+
+        .video-frame {
+            max-width: 100%;
+            max-height: 100%;
+            aspect-ratio: 4/3;
+            border: 2px solid #00ff88;
+            border-radius: 8px;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+            background: #000;
+        }
+
+        .video-error {
+            display: none;
+            text-align: center;
+            color: #ff6b6b;
+        }
+
+        /* ===== CONTROL PANEL ===== */
+        .control-panel {
+            width: 350px;
+            background: #16213e;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border-left: 2px solid #00ff88;
+        }
+
+        .control-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #00ff88;
+            letter-spacing: 2px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00ff88 0%, #00b4ff 100%);
+            color: #000;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.4);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(0, 255, 136, 0.6);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: rgba(0, 180, 255, 0.2);
+            color: #00b4ff;
+            border: 1px solid #00b4ff;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 180, 255, 0.4);
+        }
+
+        .btn-danger {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            border: 1px solid #ff6b6b;
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 107, 107, 0.4);
+        }
+
+        /* ===== STATS CARDS ===== */
+        .stats-card {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 8px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .stats-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #00ff88;
+            margin: 8px 0;
+        }
+
+        .stats-label {
+            font-size: 11px;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ===== PROGRESS BAR ===== */
+        .progress-container {
+            display: none;
+            gap: 8px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88 0%, #00b4ff 100%);
+            width: 0%;
+            transition: width 0.2s ease;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.6);
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: #00ff88;
+            text-align: right;
+            font-weight: 700;
+        }
+
+        /* ===== RESULT DISPLAY ===== */
+        .result-overlay {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            border: 2px solid #ffd700;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            min-width: 300px;
+            z-index: 1000;
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.5);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .result-label {
+            font-size: 12px;
+            color: #ffd700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .result-name {
+            font-size: 36px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffd700 0%, #00ff88 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+        }
+
+        .result-confidence {
+            font-size: 16px;
+            color: #00b4ff;
+            margin-bottom: 20px;
+        }
+
+        /* ===== FACE LIST ===== */
+        .face-list {
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .face-item {
+            padding: 8px;
+            margin: 4px 0;
+            background: rgba(0, 255, 136, 0.05);
+            border-left: 3px solid #00ff88;
+            border-radius: 4px;
+            font-size: 12px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .face-list-empty {
+            text-align: center;
+            color: #aaa;
+            padding: 20px;
+            font-size: 12px;
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #00ff88;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00b4ff;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1200px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .control-panel {
+                width: 100%;
+                height: 300px;
+                border-left: none;
+                border-top: 2px solid #00ff88;
+            }
+
+            .video-section {
+                border-right: none;
+                border-bottom: 2px solid #00ff88;
+            }
+        }
+
+        /* ===== KEYBOARD HINT ===== */
+        .keyboard-hint {
+            font-size: 10px;
+            color: #aaa;
+            text-align: center;
+            margin-top: auto;
+            opacity: 0.7;
+        }
+
+        /* ===== ADMIN LINK ===== */
+        .admin-link {
+            font-size: 10px;
+            color: #666;
+            text-align: center;
+            text-decoration: none;
+            opacity: 0.5;
+            transition: opacity 0.3s;
+            margin-top: 10px;
+        }
+
+        .admin-link:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header>
+        <div class="header-title">🔍 FACE RECOGNITION AI</div>
+        <div class="status-indicator">
+            <div class="status-dot"></div>
+            <span>LIVE</span>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <div class="container">
+        <!-- VIDEO SECTION -->
+        <div class="video-section">
+            <img id="videoFeed" class="video-frame" src="/video_feed" alt="Camera Feed">
+            <div class="video-error" id="videoError">
+                <p>📹 Camera not available</p>
+                <p style="font-size: 12px; margin-top: 10px;">Check permissions</p>
+            </div>
+        </div>
+
+        <!-- CONTROL PANEL -->
+        <div class="control-panel">
+            <!-- SCANNING SECTION -->
+            <div class="control-section">
+                <div class="section-title">🎯 Scanning</div>
+                <button class="btn btn-primary" id="scanBtn">Start Scanning</button>
+                <div class="progress-container" id="progressContainer">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-text" id="progressText">0%</div>
+                </div>
+            </div>
+
+            <!-- STATS SECTION -->
+            <div class="control-section">
+                <div class="section-title">📊 Database</div>
+                <div class="stats-card">
+                    <div class="stats-label">Known Faces</div>
+                    <div class="stats-value" id="faceCount">0</div>
+                </div>
+                <div class="stats-card">
+                    <div class="stats-label">People</div>
+                    <div class="stats-value" id="peopleCount">0</div>
+                </div>
+            </div>
+
+            <!-- RESULT SECTION -->
+            <div class="control-section">
+                <div class="section-title">✅ Last Result</div>
+                <div class="stats-card">
+                    <div class="stats-label">Name</div>
+                    <div class="stats-value" id="resultName" style="font-size: 18px;">—</div>
+                    <div class="stats-label" style="margin-top: 8px;">Confidence</div>
+                    <div class="stats-value" id="resultConfidence" style="font-size: 16px;">—</div>
+                </div>
+            </div>
+
+            <!-- FACE LIST SECTION -->
+            <div class="control-section">
+                <div class="section-title">👥 Database Preview</div>
+                <div class="face-list" id="faceList">
+                    <div class="face-list-empty">Loading...</div>
+                </div>
+            </div>
+
+            <!-- FOOTER -->
+            <div class="keyboard-hint">
+                Press <strong>SPACE</strong> to start scan
+            </div>
+            <a href="/admin_xyz" class="admin-link">Admin Panel</a>
+        </div>
+    </div>
+
+    <!-- RESULT OVERLAY -->
+    <div class="result-overlay" id="resultOverlay">
+        <div class="result-label">✨ Recognition Result</div>
+        <div class="result-name" id="resultOverlayName">Loading...</div>
+        <div class="result-confidence" id="resultOverlayConfidence"></div>
+    </div>
+
+    <script>
+        // ===== CONSTANTS =====
+        const SCAN_DURATION = 7000;
+        const RESULT_DISPLAY_TIME = 5000;
+        const ADMIN_PATH = '/admin_xyz'; // Change this to match your secret path
+
+        // ===== STATE =====
+        let isScanning = false;
+        let lastShowResult = 0;
+
+        // ===== DOM ELEMENTS =====
+        const scanBtn = document.getElementById('scanBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const resultOverlay = document.getElementById('resultOverlay');
+        const resultOverlayName = document.getElementById('resultOverlayName');
+        const resultOverlayConfidence = document.getElementById('resultOverlayConfidence');
+        const resultName = document.getElementById('resultName');
+        const resultConfidence = document.getElementById('resultConfidence');
+        const faceCount = document.getElementById('faceCount');
+        const peopleCount = document.getElementById('peopleCount');
+        const faceList = document.getElementById('faceList');
+        const videoFeed = document.getElementById('videoFeed');
+        const videoError = document.getElementById('videoError');
+
+        // ===== FUNCTIONS =====
+
+        async function startScan() {
+            if (isScanning) return;
+
+            isScanning = true;
+            scanBtn.disabled = true;
+            progressContainer.style.display = 'flex';
+
+            try {
+                const response = await fetch('/start_scan', { method: 'POST' });
+                if (!response.ok) throw new Error('Scan failed');
+
+                const startTime = Date.now();
+
+                // Poll progress
+                const pollInterval = setInterval(async () => {
+                    const status = await fetch('/get_status').then(r => r.json());
+                    const progress = status.progress;
+
+                    progressFill.style.width = progress + '%';
+                    progressText.textContent = progress + '%';
+
+                    if (!status.scanning) {
+                        clearInterval(pollInterval);
+                        isScanning = false;
+                        scanBtn.disabled = false;
+                        progressContainer.style.display = 'none';
+
+                        // Show result
+                        if (status.result && status.result.name !== 'UNKNOWN') {
+                            showResult(status.result.name, status.result.confidence);
+                        }
+                    }
+                }, 200);
+
+            } catch (error) {
+                console.error('Scan error:', error);
+                isScanning = false;
+                scanBtn.disabled = false;
+                progressContainer.style.display = 'none';
+            }
+        }
+
+        function showResult(name, confidence) {
+            resultOverlayName.textContent = name;
+            resultOverlayConfidence.textContent = `${(confidence * 100).toFixed(1)}% confidence`;
+            resultOverlay.style.display = 'block';
+            lastShowResult = Date.now();
+
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                if (Date.now() - lastShowResult > RESULT_DISPLAY_TIME - 100) {
+                    resultOverlay.style.display = 'none';
+                }
+            }, RESULT_DISPLAY_TIME);
+
+            // Update main display
+            resultName.textContent = name;
+            resultConfidence.textContent = `${(confidence * 100).toFixed(1)}%`;
+        }
+
+        async function updateFaceList() {
+            try {
+                const data = await fetch('/list_faces').then(r => r.json());
+                faceCount.textContent = data.count;
+                peopleCount.textContent = data.names.length;
+
+                if (data.names.length > 0) {
+                    faceList.innerHTML = data.names.map(name => 
+                        `<div class="face-item">👤 ${name}</div>`
+                    ).join('');
+                } else {
+                    faceList.innerHTML = '<div class="face-list-empty">No faces in database</div>';
+                }
+            } catch (error) {
+                console.error('Error fetching face list:', error);
+            }
+        }
+
+        // ===== EVENT LISTENERS =====
+
+        scanBtn.addEventListener('click', startScan);
+
+        // Spacebar to start scan
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && !isScanning && document.activeElement === document.body) {
+                e.preventDefault();
+                startScan();
+            }
+        });
+
+        // Click result overlay to hide
+        resultOverlay.addEventListener('click', () => {
+            resultOverlay.style.display = 'none';
+        });
+
+        // Update face list on load and periodically
+        updateFaceList();
+        setInterval(updateFaceList, 5000);
+
+        // Handle video feed errors
+        videoFeed.addEventListener('error', () => {
+            videoFeed.style.display = 'none';
+            videoError.style.display = 'block';
+        });
+    </script>
+</body>
+</html>

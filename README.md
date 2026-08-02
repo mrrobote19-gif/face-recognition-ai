@@ -113,9 +113,9 @@ Method 2: Via Admin Panel (Web Interface)
 
 2.Login with your credentials:
 
-     Username: nashvan
+     Username: "username here"
 
-     Password: nashvan@2007
+     Password: "password here"
 
 3.Click "Upload New Face"
 
